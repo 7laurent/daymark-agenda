@@ -1,7 +1,8 @@
-const CACHE_NAME = 'daymark-shell-v1';
+const CACHE_NAME = 'daymark-shell-v2';
 const APP_SHELL = [
   './',
   './index.html',
+  './updates.js',
   './manifest.webmanifest',
   './assets/daymark-logo.png',
   './assets/icons/daymark-192.png',
@@ -11,6 +12,36 @@ const APP_SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
   self.skipWaiting();
+});
+
+self.addEventListener('push', event => {
+  let data;
+  try { data = event.data.json(); } catch { data = {title:'Daymark', body:'Un rappel est disponible.'}; }
+  event.waitUntil(self.registration.showNotification(data.title || 'Daymark', {
+    body: data.body || '', icon:'./assets/icons/daymark-192.png',
+    badge:'./assets/icons/daymark-192.png',
+    tag:'daymark-' + (data.taskId || 'notice') + '-' + (data.kind || 'reminder'),
+    data:{taskId:data.taskId, kind:data.kind}
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const data = event.notification.data || {};
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({type:'window', includeUncontrolled:true});
+    const client = windows.find(w => new URL(w.url).origin === self.location.origin);
+    if (client) {
+      await client.focus();
+      client.postMessage({type:'daymark-notice', ...data});
+    } else {
+      const url = new URL('./', self.location.href);
+      if (data.taskId) {
+        url.searchParams.set('noticeTask', data.taskId);
+        url.searchParams.set('noticeKind', data.kind || '');
+      }
+      await self.clients.openWindow(url.href);
+    }
+  })());
 });
 
 self.addEventListener('activate', event => {
