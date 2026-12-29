@@ -1,5 +1,5 @@
 // Public VAPID key only. Set this after generating the server's key pair.
-const DAYMARK_VAPID_PUBLIC_KEY = '';
+const DAYMARK_VAPID_PUBLIC_KEY = 'BJiDSge7FD6EgTDDdedGX98ubuHZ-kK6jNTzD3HPdP0pM-ULV4pqoSUkEQ2hedpEJRUFnpDtk_YO2ORAmdfokZ8';
 
 async function confirmTaskStart(task) {
   const now = new Date();
@@ -224,3 +224,6 @@ const pushOpenTimer = setInterval(() => {
   if (++pushOpenChecks > 60 || !new URLSearchParams(location.search).has('noticeTask')) clearInterval(pushOpenTimer);
 }, 1000);
 setTimeout(() => void refreshPushStatus().catch(() => {}), 1500);
+supabaseClient?.auth.onAuthStateChange(() => {
+  setTimeout(() => void refreshPushStatus().catch(() => {}), 0);
+});

@@ -16,10 +16,11 @@ const allowedEndpoint = (endpoint: string) => {
 };
 
 Deno.serve(async req => {
-  if (req.method !== "POST" || req.headers.get("x-daymark-cron") !== Deno.env.get("DAYMARK_CRON_SECRET")
-      || !Deno.env.get("DAYMARK_CRON_SECRET")) return new Response("Forbidden", { status: 403 });
+  if (req.method !== "POST" || !req.headers.get("x-daymark-cron")) return new Response("Forbidden", { status: 403 });
   try {
     const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
+    const {data: authorized, error: authError} = await db.rpc("daymark_verify_cron", {candidate: req.headers.get("x-daymark-cron")});
+    if (authError || !authorized) return new Response("Forbidden", {status:403});
     webpush.setVapidDetails(env("VAPID_SUBJECT"), env("VAPID_PUBLIC_KEY"), env("VAPID_PRIVATE_KEY"));
     const { data: events, error } = await db.rpc("claim_daymark_push");
     if (error) throw error;
