@@ -1,0 +1,20 @@
+#taskForm.task-editor {display:flex;flex-direction:column;overflow:hidden;max-height:min(88vh,850px);padding:0}
+#taskForm .task-editor-head {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+#taskForm .task-editor-head h2 {margin:0;font-size:20px}
+#taskForm .task-editor-fields {overflow:auto;overscroll-behavior:contain;min-height:0;padding:16px 20px;flex:1}
+#taskForm .task-editor-head button,#taskForm .modal-actions button {min-height:42px}
+#taskForm .task-editor-save {border:0;border-radius:10px;padding:10px 14px;background:var(--orange,#f36b21);color:white;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+#taskForm .modal-actions {margin:0;padding:12px 20px;border-top:1px solid var(--line);flex-shrink:0;align-items:center}
+#taskForm .task-editor-message {color:#d94b45;font-size:13px;flex:1;overflow-wrap:anywhere}
+#taskForm button:disabled {opacity:.65;cursor:wait}
+@media (max-width:760px), (max-width:960px) and (pointer:coarse) {
+  #modalBack.show {position:fixed;z-index:1500;top:var(--task-vtop,0px);bottom:auto;height:var(--task-vheight,100dvh);padding:0;align-items:flex-end}
+  #modalBack #taskForm.task-editor {width:100%;max-width:100%;max-height:100%;height:min(100%,720px);border-radius:20px 20px 0 0;padding:0}
+  #taskForm .task-editor-head {padding:12px 16px}
+  #taskForm .task-editor-fields {padding:12px 16px}
+  #taskForm .modal-actions {padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:inherit}
+  #taskForm .modal-actions .save {flex:1;min-height:46px}
+  body:has(#modalBack.show) #daymarkMobile .dm-bottom,
+  body:has(#modalBack.show) #daymarkMobile .dm-add,
+  body:has(#modalBack.show) .workspace-menu-toggle {visibility:hidden}
+}

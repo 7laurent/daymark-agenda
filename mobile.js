@@ -321,6 +321,9 @@
     syncQuick();
   };
   media.addEventListener('change',render);
+  document.addEventListener('daymark-task-saved',event=>{
+    if(media.matches&&!event.detail.edited){scope='Inbox';go('tasks')}
+  });
   syncCategories();
   render();
 })();

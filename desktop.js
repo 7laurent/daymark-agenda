@@ -229,6 +229,9 @@
   const originalRender=renderTasks;
   renderTasks=function(){originalRender();queueMicrotask(render)};
   mobile.addEventListener('change',render);
+  document.addEventListener('daymark-task-saved',event=>{
+    if(!mobile.matches&&!event.detail.edited)go('Mes tâches');
+  });
   new MutationObserver(()=>{if(!mobile.matches)render()}).observe(document.body,{attributes:true,attributeFilter:['data-theme']});
   const avatar=document.getElementById('userAvatar');
   if(avatar)new MutationObserver(()=>{if(!mobile.matches)render()}).observe(avatar,{childList:true,subtree:true});
