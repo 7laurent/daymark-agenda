@@ -1,0 +1,70 @@
+#daymarkMobile {display:none}
+.dm-quick-tools,.dm-quick-sheet {display:none}
+@media (max-width:760px), (max-width:960px) and (pointer:coarse) {
+  body:has(#daymarkMobile) .app {display:none}
+  #daymarkMobile {
+    --m-bg:#f4f6fa;--m-card:#fff;--m-ink:#17243b;--m-muted:#68758b;--m-line:#e0e5ee;--m-accent:#f36b21;
+    display:block;min-height:100dvh;background:var(--m-bg);color:var(--m-ink);
+    padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));font-family:Manrope,system-ui,sans-serif
+  }
+  body[data-theme="dark"] #daymarkMobile {--m-bg:#0b1120;--m-card:#182237;--m-ink:#f1f4fa;--m-muted:#a3afc4;--m-line:#2d3950}
+  #daymarkMobile button {font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #daymarkMobile button:focus-visible {outline:2px solid var(--m-accent);outline-offset:2px}
+  #daymarkMobile .dm-head {display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:10px}
+  #daymarkMobile .dm-head h1 {font-size:22px;letter-spacing:-.7px;margin:0;text-align:center;flex:1}
+  #daymarkMobile .dm-icon {display:grid;place-items:center;border:1px solid var(--m-line);border-radius:50%;width:44px;height:44px;background:var(--m-card);flex-shrink:0}
+  #daymarkMobile svg {width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #daymarkMobile .dm-content {padding:0 16px 18px}
+  #daymarkMobile .dm-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0 18px}
+  #daymarkMobile .dm-day {border:0;background:transparent;display:grid;justify-items:center;gap:5px;padding:7px 0;color:var(--m-muted);font-size:11px}
+  #daymarkMobile .dm-day b {display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:15px;color:var(--m-ink)}
+  #daymarkMobile .dm-day.active b,#daymarkMobile .dm-date.active {background:var(--m-accent);color:white}
+  #daymarkMobile .dm-card {background:var(--m-card);border:1px solid var(--m-line);border-radius:16px;overflow:hidden;margin:0 0 14px}
+  #daymarkMobile .dm-row {display:flex;align-items:center;gap:12px;padding:13px 14px;min-height:52px;border:0;background:transparent;text-align:left;width:100%}
+  #daymarkMobile .dm-row + .dm-row {border-top:1px solid var(--m-line)}
+  #daymarkMobile .dm-row .dm-main {min-width:0;flex:1;overflow-wrap:anywhere}
+  #daymarkMobile .dm-row small,#daymarkMobile .dm-muted {color:var(--m-muted);font-size:12px}
+  #daymarkMobile .dm-row strong {font-size:15px;font-weight:650}
+  #daymarkMobile .dm-priority {color:var(--m-accent);flex-shrink:0}
+  #daymarkMobile .dm-priority.high {color:#ed5263}
+  #daymarkMobile .dm-priority.normal {color:#e5a626}
+  #daymarkMobile .dm-priority.low {color:#628bfa}
+  #daymarkMobile .dm-more {border:0;background:transparent;color:var(--m-muted);min-width:34px;min-height:44px;padding:0}
+  #daymarkMobile .dm-check {width:28px;height:28px;border:1.8px solid var(--m-line);border-radius:8px;background:transparent;flex-shrink:0;padding:0}
+  #daymarkMobile .dm-check.checked {background:var(--m-accent);color:white;border-color:var(--m-accent)}
+  #daymarkMobile .dm-section {font-size:13px;font-weight:700;color:var(--m-muted);margin:17px 3px 9px}
+  #daymarkMobile .dm-empty {text-align:center;padding:30px 12px;color:var(--m-muted);font-size:14px}
+  #daymarkMobile .dm-bottom {position:fixed;z-index:15;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(88%,420px);padding:5px;background:var(--m-card);border:1px solid var(--m-line);border-radius:28px;box-shadow:0 5px 20px #0003;display:flex;justify-content:space-around}
+  #daymarkMobile .dm-tab {border:0;background:transparent;flex:1;min-width:65px;min-height:50px;display:grid;justify-items:center;align-content:center;gap:2px;color:var(--m-muted);font-size:10px;border-radius:24px}
+  #daymarkMobile .dm-tab.active {color:var(--m-accent);font-weight:800;background:color-mix(in srgb,var(--m-accent) 13%,transparent)}
+  #daymarkMobile .dm-add {position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:14;width:54px;height:54px;border:0;border-radius:50%;background:var(--m-accent);color:white;font-size:30px;box-shadow:0 5px 16px #0003}
+  #daymarkMobile .dm-drawer-back {position:fixed;inset:0;z-index:25;background:#0007;display:flex}
+  #daymarkMobile .dm-drawer {width:min(84vw,340px);height:100%;overflow:auto;background:var(--m-card);padding:calc(18px + env(safe-area-inset-top)) 14px 20px;box-shadow:4px 0 25px #0003}
+  #daymarkMobile .dm-drawer .dm-row.active {background:color-mix(in srgb,var(--m-accent) 15%,transparent);color:var(--m-accent);border-radius:10px}
+  #daymarkMobile .dm-avatar {width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--m-accent);color:white;display:grid;place-items:center;font-weight:700}
+  #daymarkMobile .dm-segment {display:flex;background:var(--m-card);border:1px solid var(--m-line);border-radius:12px;padding:3px;margin:4px 0 12px}
+  #daymarkMobile .dm-segment button {flex:1;border:0;background:transparent;border-radius:9px;padding:9px;font-size:13px}
+  #daymarkMobile .dm-segment button.active {background:color-mix(in srgb,var(--m-accent) 15%,transparent);color:var(--m-accent);font-weight:700}
+  #daymarkMobile .dm-month {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  #daymarkMobile .dm-date {border:0;background:var(--m-card);border-radius:9px;min-height:43px;font-size:13px}
+  #daymarkMobile .dm-date i {display:block;width:5px;height:5px;background:var(--m-accent);border-radius:50%;margin:2px auto}
+  #daymarkMobile .dm-hour {display:grid;grid-template-columns:48px 1fr;gap:8px;border-top:1px solid var(--m-line);padding:8px 0;min-height:44px}
+  #daymarkMobile .dm-event {display:block;width:100%;background:color-mix(in srgb,var(--m-accent) 14%,var(--m-card));border:0;border-left:3px solid var(--m-accent);border-radius:8px;padding:9px;text-align:left;margin-bottom:5px}
+  #daymarkMobile .dm-colors {display:flex;flex-wrap:wrap;gap:10px;padding:14px}
+  #daymarkMobile .dm-color {width:36px;height:36px;border:2px solid var(--m-line);border-radius:10px}
+  #modalBack.show {align-items:flex-end;padding:0}
+  #modalBack .modal {width:100%;max-width:100%;max-height:90dvh;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+  #taskForm.dm-compact .dm-quick-tools {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+  #taskForm.dm-compact .dm-quick-tools button {border:1px solid var(--line);border-radius:20px;background:transparent;color:var(--ink);padding:8px 12px;min-height:40px;font-size:12px}
+  #taskForm.dm-compact:not(.dm-show-more) .formrow:has(#taskTime),
+  #taskForm.dm-compact:not(.dm-show-more) .formrow:has(#taskEndTime),
+  #taskForm.dm-compact:not(.dm-show-more) .formrow:has(#taskReminder),
+  #taskForm.dm-compact:not(.dm-show-more) .checkrow,
+  #taskForm.dm-compact:not(.dm-show-more) .notification-note,
+  #taskForm.dm-compact .formrow:has(#taskPriority),
+  #taskForm.dm-compact .formrow:has(#taskListSelect),
+  #taskForm.dm-compact:not(.dm-show-date) .formrow:has(#taskDate) {display:none}
+  .dm-quick-sheet:not([hidden]) {position:fixed;inset:0;z-index:2000;background:#0007;display:flex;align-items:flex-end}
+  .dm-quick-options {width:100%;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--panel,#182237);color:var(--ink,#fff);display:grid;gap:5px}
+  .dm-quick-options button {border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;padding:13px;font:inherit}
+}
