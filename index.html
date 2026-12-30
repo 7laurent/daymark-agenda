@@ -16,15 +16,25 @@
     #daymarkSplash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
       background:radial-gradient(ellipse at center,#243857 0%,#14223a 38%,#0c1424 100%);
       opacity:1;transition:opacity .22s ease;overflow:hidden}
-    #daymarkSplash .splash-mark{width:clamp(132px,24vw,196px);aspect-ratio:1;
+    #daymarkSplash .splash-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,1fr);
+      grid-template-rows:repeat(8,1fr);gap:1px;pointer-events:none}
+    #daymarkSplash .splash-tile{background:linear-gradient(145deg,#243857,#15233b);
+      animation:daymarkTileOpen .72s cubic-bezier(.22,.72,.18,1) var(--tile-delay,0ms) both}
+    #daymarkSplash .splash-mark{position:relative;z-index:1;width:clamp(132px,24vw,196px);aspect-ratio:1;
       display:grid;place-items:center;border-radius:50%;
       background:radial-gradient(circle,#dce8ff 0%,#c8d9fa 57%,#9fb9ee 100%);
       box-shadow:0 0 65px #628cf04d,0 12px 35px #050b1d55;
-      animation:daymarkSplashIn .38s ease-out both}
+      animation:daymarkSplashIn .8s cubic-bezier(.18,.72,.2,1) both}
     #daymarkSplash img{width:82%;height:82%;object-fit:contain;display:block}
     #daymarkSplash.is-leaving{opacity:0;pointer-events:none}
-    @keyframes daymarkSplashIn{from{opacity:.5;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
-    @media(prefers-reduced-motion:reduce){#daymarkSplash,#daymarkSplash .splash-mark{animation:none;transition:none}}
+    @keyframes daymarkTileOpen{0%{opacity:1;transform:scale(1)}70%{opacity:.5}
+      100%{opacity:0;transform:scale(.12)}}
+    @keyframes daymarkSplashIn{
+      0%{opacity:0;transform:scale(.62) rotate(-12deg);clip-path:polygon(50% 0,75% 25%,100% 50%,75% 75%,50% 100%,25% 75%,0 50%,25% 25%)}
+      55%{opacity:1;transform:scale(1.045) rotate(2deg);clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
+      100%{opacity:1;transform:scale(1) rotate(0);clip-path:polygon(50% 0,85% 15%,100% 50%,85% 85%,50% 100%,15% 85%,0 50%,15% 15%)}}
+    @media(prefers-reduced-motion:reduce){#daymarkSplash,#daymarkSplash .splash-mark,#daymarkSplash .splash-tile{animation:none;transition:none}
+      #daymarkSplash .splash-grid{display:none}}
   </style>
   <noscript><style>#daymarkSplash{display:none}</style></noscript>
   <style>
@@ -302,11 +312,24 @@ body[data-theme=dark] .settings-modal .settings-header>button,body[data-theme=da
 </head>
 <body>
 <div id="daymarkSplash" role="status" aria-label="Chargement de Daymark">
+  <div class="splash-grid" aria-hidden="true"></div>
   <div class="splash-mark"><img src="assets/daymark-splash.png" alt="" width="384" height="384" fetchpriority="high" /></div>
 </div>
 <script>
   (() => {
     const splash=document.getElementById('daymarkSplash'),start=performance.now();
+    const grid=splash.querySelector('.splash-grid');
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const tiles=document.createDocumentFragment();
+      for(let row=0;row<8;row++)for(let col=0;col<12;col++){
+        const tile=document.createElement('span');
+        tile.className='splash-tile';
+        const distance=Math.hypot((col-5.5)/5.5,(row-3.5)/3.5)/Math.SQRT2;
+        tile.style.setProperty('--tile-delay',Math.round(distance*240)+'ms');
+        tiles.append(tile);
+      }
+      grid.append(tiles);
+    }
     let leaving=false;
     function finish(){
       if(leaving)return;
@@ -314,7 +337,8 @@ body[data-theme=dark] .settings-modal .settings-header>button,body[data-theme=da
       splash.classList.add('is-leaving');
       setTimeout(()=>splash.remove(),250);
     }
-    document.addEventListener('DOMContentLoaded',()=>setTimeout(finish,Math.max(0,420-(performance.now()-start))),{once:true});
+    const minimum=matchMedia('(prefers-reduced-motion: reduce)').matches?150:1100;
+    document.addEventListener('DOMContentLoaded',()=>setTimeout(finish,Math.max(0,minimum-(performance.now()-start))),{once:true});
     setTimeout(finish,8000);
   })();
 </script>
