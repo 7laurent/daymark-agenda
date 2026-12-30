@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daymark-shell-v3';
+const CACHE_NAME = 'daymark-shell-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -17,12 +17,14 @@ self.addEventListener('install', event => {
 self.addEventListener('push', event => {
   let data;
   try { data = event.data.json(); } catch { data = {title:'Daymark', body:'Un rappel est disponible.'}; }
-  event.waitUntil(self.registration.showNotification(data.title || 'Daymark', {
-    body: data.body || '', icon:'./assets/icons/daymark-192.png',
-    badge:'./assets/icons/daymark-192.png',
-    tag:'daymark-' + (data.taskId || 'notice') + '-' + (data.kind || 'reminder'),
-    data:{taskId:data.taskId, kind:data.kind}
-  }));
+  event.waitUntil((async () => {
+    await self.registration.showNotification(data.title || 'Daymark', {
+      body:data.body || '', icon:'./assets/icons/daymark-192.png',
+      badge:'./assets/icons/daymark-192.png',
+      tag:'daymark-' + (data.taskId || 'notice') + '-' + (data.kind || 'reminder'),
+      data:{taskId:data.taskId, kind:data.kind}
+    });
+  })());
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();

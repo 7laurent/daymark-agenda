@@ -227,3 +227,51 @@ setTimeout(() => void refreshPushStatus().catch(() => {}), 1500);
 supabaseClient?.auth.onAuthStateChange(() => {
   setTimeout(() => void refreshPushStatus().catch(() => {}), 0);
 });
+
+// Convert camera photos to a compact format accepted by private storage.
+const uploadCompatiblePhoto = uploadProfilePhoto;
+uploadProfilePhoto = async function(file) {
+  if (!file || !currentUser) return;
+  const msg = document.getElementById('settingsMessage');
+  if (file.size > 30 * 1024 * 1024) {
+    msg.textContent = 'Choisis une photo de moins de 30 Mo.';
+    return;
+  }
+  msg.textContent = 'Préparation de la photo…';
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await new Promise((resolve,reject) => { image.onload=resolve; image.onerror=reject; });
+    const scale = Math.min(1, 768 / Math.max(image.naturalWidth,image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1,Math.round(image.naturalWidth*scale));
+    canvas.height = Math.max(1,Math.round(image.naturalHeight*scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Image');
+    ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',0.88));
+    if (!blob) throw new Error('Image');
+    await uploadCompatiblePhoto(new File([blob],'profil.jpg',{type:'image/jpeg'}));
+  } catch {
+    msg.textContent = 'Impossible de lire cette photo. Essaie une image JPG ou PNG.';
+  } finally { URL.revokeObjectURL(url); }
+};
+const mobilePushHint = document.createElement('div');
+mobilePushHint.style.cssText='position:fixed;bottom:12px;left:12px;right:12px;max-width:420px;margin:auto;z-index:80;background:#14213b;color:white;padding:14px;border-radius:14px;box-shadow:0 6px 25px #0003;font:14px system-ui;display:none';
+mobilePushHint.innerHTML='<span>Active les notifications pour recevoir tes rappels en veille.</span> <button type="button" style="background:#ff681e;color:white;border:0;border-radius:8px;padding:8px 12px;margin:5px">Configurer</button> <button type="button" aria-label="Masquer" style="background:transparent;color:white;border:0;padding:8px">×</button>';
+document.body.append(mobilePushHint);
+mobilePushHint.children[1].onclick=()=>openSettings('preferences');
+mobilePushHint.children[2].onclick=()=>{mobilePushHint.style.display='none';sessionStorage.setItem('daymark.hidePushHint','1')};
+const refreshPushStatusBase=refreshPushStatus;
+refreshPushStatus=async function() {
+  try { await refreshPushStatusBase(); }
+  finally {
+    const mobile=matchMedia('(max-width: 800px)').matches;
+    mobilePushHint.style.display=mobile && currentUser && !pushActive && !sessionStorage.getItem('daymark.hidePushHint') ? 'block' : 'none';
+    if (!window.isSecureContext) pushStatus.textContent='Ouvre Daymark avec son lien HTTPS.';
+    else if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches)
+      pushStatus.textContent='Sur iPhone, ajoute Daymark à l’écran d’accueil depuis Safari, puis ouvre cette icône pour activer les notifications.';
+  }
+};
