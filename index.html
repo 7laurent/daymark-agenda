@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#111b31" />
+  <meta name="theme-color" content="#0c1424" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -11,6 +11,22 @@
   <link rel="apple-touch-icon" href="assets/icons/daymark-192.png" />
   <title>Daymark — Agenda & tâches</title>
   <link rel="icon" type="image/png" href="assets/daymark-logo.png" />
+  <link rel="preload" as="image" href="assets/daymark-splash.png" />
+  <style>
+    #daymarkSplash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
+      background:radial-gradient(ellipse at center,#243857 0%,#14223a 38%,#0c1424 100%);
+      opacity:1;transition:opacity .22s ease;overflow:hidden}
+    #daymarkSplash .splash-mark{width:clamp(132px,24vw,196px);aspect-ratio:1;
+      display:grid;place-items:center;border-radius:50%;
+      background:radial-gradient(circle,#dce8ff 0%,#c8d9fa 57%,#9fb9ee 100%);
+      box-shadow:0 0 65px #628cf04d,0 12px 35px #050b1d55;
+      animation:daymarkSplashIn .38s ease-out both}
+    #daymarkSplash img{width:82%;height:82%;object-fit:contain;display:block}
+    #daymarkSplash.is-leaving{opacity:0;pointer-events:none}
+    @keyframes daymarkSplashIn{from{opacity:.5;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+    @media(prefers-reduced-motion:reduce){#daymarkSplash,#daymarkSplash .splash-mark{animation:none;transition:none}}
+  </style>
+  <noscript><style>#daymarkSplash{display:none}</style></noscript>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
     :root{--navy:#111b31;--navy2:#182640;--ink:#1b2435;--muted:#8791a3;--line:#e8ebf1;--paper:#f5f7fa;--orange:#ff6a1f;--orange2:#fff0e8;--blue:#5576d9;--green:#35a987;--purple:#9a73d5;--red:#e76565;--shadow:0 10px 28px #1a2a4610}
@@ -285,6 +301,23 @@ body[data-theme=dark] .settings-modal .settings-header>button,body[data-theme=da
   </style>
 </head>
 <body>
+<div id="daymarkSplash" role="status" aria-label="Chargement de Daymark">
+  <div class="splash-mark"><img src="assets/daymark-splash.png" alt="" width="384" height="384" fetchpriority="high" /></div>
+</div>
+<script>
+  (() => {
+    const splash=document.getElementById('daymarkSplash'),start=performance.now();
+    let leaving=false;
+    function finish(){
+      if(leaving)return;
+      leaving=true;
+      splash.classList.add('is-leaving');
+      setTimeout(()=>splash.remove(),250);
+    }
+    document.addEventListener('DOMContentLoaded',()=>setTimeout(finish,Math.max(0,420-(performance.now()-start))),{once:true});
+    setTimeout(finish,8000);
+  })();
+</script>
 <div class="app">
   <aside>
     <div class="brand"><div class="logo"><img src="assets/daymark-logo.png" alt="" /></div><div>daymark <small>AGENDA</small></div></div>
