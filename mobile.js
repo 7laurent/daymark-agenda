@@ -47,8 +47,13 @@
   const go = next => {tab=next;drawer=false;settingsPage='main';render();window.scrollTo(0,0)};
   function head(title, action) {
     const h=el('header','dm-head');
+    const profile=button('dm-icon dm-profile-trigger','Informations personnelles',()=>openSettings('personal'));
+    const source=document.getElementById('userAvatar');
+    const photo=source?.querySelector('img');
+    if(photo) profile.append(photo.cloneNode());
+    else profile.textContent=source?.textContent.trim()||'L';
     h.append(button('dm-icon','Ouvrir le menu',()=>{drawer=true;render()},'menu'),el('h1','',title),
-      button('dm-icon','Rechercher',()=>document.getElementById('searchButton').click(),'search'));
+      button('dm-icon','Rechercher',()=>document.getElementById('searchButton').click(),'search'),profile);
     return h;
   }
   function weekStrip(onSelect) {

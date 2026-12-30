@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daymark-shell-v7';
+const CACHE_NAME = 'daymark-shell-v8';
 const APP_SHELL = [
   './',
   './index.html',
@@ -7,6 +7,8 @@ const APP_SHELL = [
   './mobile.js',
   './desktop.css',
   './desktop.js',
+  './profile.css',
+  './profile.js',
   './manifest.webmanifest',
   './assets/daymark-logo.png',
   './assets/icons/daymark-192.png',

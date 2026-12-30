@@ -3,9 +3,31 @@ const DAYMARK_VAPID_PUBLIC_KEY = 'BJiDSge7FD6EgTDDdedGX98ubuHZ-kK6jNTzD3HPdP0pM-
 
 async function confirmTaskStart(task) {
   const now = new Date();
+  if (task.started || task.done) return;
+  if (currentUser && supabaseClient) {
+    task.started=true;
+    task.startConfirmationResponse='started';
+    task.startNotificationSentAt=now.toISOString();
+    const {error} = await supabaseClient.from('tasks').update({
+      started:true, start_confirmation_response:'started',
+      start_confirmed_at:now.toISOString(), start_notification_sent_at:now.toISOString()
+    }).eq('id',task.id).eq('user_id',currentUser.id);
+    if (error) {
+      task.started=false;task.startConfirmationResponse=null;task.startNotificationSentAt=null;
+      toast('Début non enregistré : '+error.message);await loadRemoteTasks();return;
+    }
+    task.started=true;
+    task.startConfirmationResponse='started';
+    task.startConfirmedAt=now.toISOString();
+    task.startNotificationSentAt=now.toISOString();
+    await loadRemoteTasks();
+    toast('Début confirmé. Horaires ajustés si nécessaire.');
+    return;
+  }
   task.started = true;
   task.startConfirmationResponse = 'started';
   task.startConfirmedAt = now.toISOString();
+  task.startNotificationSentAt = now.toISOString();
   // The database applies the same shift for signed-in accounts.
   if (!currentUser && task.startAt) {
     const original = new Date(task.startAt).getTime();
@@ -195,12 +217,14 @@ document.getElementById('signOutConfirm').onclick = async function(event) {
 const originalScheduleCheck = scheduleReminderCheck;
 scheduleReminderCheck = function() {
   if (!pushActive) originalScheduleCheck();
+  reconcileTaskNotices();
 };
 navigator.serviceWorker?.addEventListener('message', e => {
   if (e.data?.type !== 'daymark-notice') return;
   const task = tasks.find(t => t.id === e.data.taskId);
   if (!task) return;
-  if (e.data.kind === 'start' || e.data.kind === 'retry') queueStartNotice(task);
+  if ((e.data.kind === 'start' || e.data.kind === 'retry') && task.started) reconcileTaskNotices();
+  else if (e.data.kind === 'start' || e.data.kind === 'retry') queueStartNotice(task);
   else if (e.data.kind === 'end') queueValidation(task);
   else showTaskDetails(task.id);
 });
@@ -212,7 +236,7 @@ async function openPushTask() {
   if (!task) return;
   const kind = params.get('noticeKind');
   if ((kind === 'start' || kind === 'retry') && !task.started && !task.done) queueStartNotice(task);
-  else if (kind === 'end' && !task.done) queueValidation(task);
+  else if ((kind === 'end' || ((kind === 'start' || kind === 'retry') && task.started && task.validationAt && new Date(task.validationAt).getTime()<=Date.now())) && !task.done) queueValidation(task);
   else showTaskDetails(id);
   params.delete('noticeTask'); params.delete('noticeKind');
   history.replaceState(null, '', location.pathname + (params.size ? '?' + params : ''));
@@ -327,6 +351,32 @@ uploadProfilePhoto = async function(file) {
     msg.textContent = 'Impossible de lire cette photo. Essaie une image JPG ou PNG.';
   } finally { URL.revokeObjectURL(url); }
 };
+
+// Reconcile after the app resumes or tasks are loaded from another device.
+function reconcileTaskNotices() {
+  if(document.visibilityState==='hidden'||document.getElementById('authModal')?.classList.contains('show'))return;
+  if(currentStartNotice){
+    const shown=tasks.find(t=>t.id===currentStartNotice);
+    if(!shown||shown.started||shown.done||shown.startConfirmationResponse==='started')closeStartNotice();
+  }
+  const now=Date.now();
+  for(const task of tasks){
+    if(task.started&&!task.done&&!task.validationResponse&&task.validationAt&&new Date(task.validationAt).getTime()<=now){
+      queueValidation(task);
+    }
+  }
+}
+const loadTasksForNotices=loadRemoteTasks;
+loadRemoteTasks=async function(){
+  await loadTasksForNotices();
+  setTimeout(reconcileTaskNotices,0);
+};
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible')return;
+  if(currentUser&&supabaseClient)void loadRemoteTasks();
+  else reconcileTaskNotices();
+});
+window.addEventListener('pageshow',()=>setTimeout(reconcileTaskNotices,0));
 const mobilePushHint = document.createElement('div');
 mobilePushHint.style.cssText='position:fixed;bottom:12px;left:12px;right:12px;max-width:420px;margin:auto;z-index:80;background:#14213b;color:white;padding:14px;border-radius:14px;box-shadow:0 6px 25px #0003;font:14px system-ui;display:none';
 mobilePushHint.innerHTML='<span>Active les notifications pour recevoir tes rappels en veille.</span> <button type="button" style="background:#ff681e;color:white;border:0;border-radius:8px;padding:8px 12px;margin:5px">Configurer</button> <button type="button" aria-label="Masquer" style="background:transparent;color:white;border:0;padding:8px">×</button>';
