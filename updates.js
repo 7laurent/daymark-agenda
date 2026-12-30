@@ -228,6 +228,75 @@ supabaseClient?.auth.onAuthStateChange(() => {
   setTimeout(() => void refreshPushStatus().catch(() => {}), 0);
 });
 
+// Task history in settings
+(() => {
+  const tabs = document.querySelector('#settingsModal .settings-tabs');
+  if (!tabs) return;
+  const english = () => interfaceLanguage === 'en';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'settings-secondary';
+  button.textContent = english() ? 'Task history' : 'Historique des tâches';
+  tabs.append(button);
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-back';
+  overlay.style.zIndex = '1000';
+  overlay.innerHTML = '<section class="modal" role="dialog" aria-modal="true" aria-labelledby="historyTitle" style="width:min(560px,94vw);max-height:85vh;overflow:auto"><h2 id="historyTitle"></h2><p id="historyIntro"></p><label for="historyFilter" id="historyFilterLabel"></label><select id="historyFilter" style="display:block;width:100%;padding:10px;margin:8px 0 16px;border:1px solid #8792a455;border-radius:8px;background:transparent;color:inherit"></select><div id="historyList" style="display:grid;gap:10px"></div><div class="modal-actions"><button type="button" id="historyClose"></button></div></section>';
+  document.body.append(overlay);
+  const filter = overlay.querySelector('#historyFilter');
+  const list = overlay.querySelector('#historyList');
+  function render() {
+    const en = english();
+    const labels = en ? ['All tasks','Completed','In progress','To do'] : ['Toutes les tâches','Terminées','En cours','À effectuer'];
+    const values = ['all','done','started','todo'];
+    const selected = filter.value || 'all';
+    filter.replaceChildren(...labels.map((label,i) => {
+      const option = document.createElement('option');
+      option.value = values[i]; option.textContent = label; return option;
+    }));
+    filter.value = selected;
+    overlay.querySelector('#historyTitle').textContent = en ? 'Task history' : 'Historique des tâches';
+    overlay.querySelector('#historyIntro').textContent = en ? 'Your recorded tasks, most recent first.' : 'Tes tâches enregistrées, de la plus récente à la plus ancienne.';
+    overlay.querySelector('#historyFilterLabel').textContent = en ? 'Filter by status' : 'Filtrer par état';
+    overlay.querySelector('#historyClose').textContent = en ? 'Close' : 'Fermer';
+    button.textContent = en ? 'Task history' : 'Historique des tâches';
+    const stamp = t => new Date(t.startAt || t.dueAt || t.dateValue || 0).getTime() || 0;
+    const rows = [...tasks].filter(t => selected === 'all' || (selected === 'done' ? t.done : selected === 'started' ? !t.done && t.started : !t.done && !t.started)).sort((a,b) => stamp(b)-stamp(a));
+    list.replaceChildren();
+    if (!rows.length) {
+      const empty = document.createElement('p');
+      empty.textContent = en ? 'No tasks to display.' : 'Aucune tâche à afficher.';
+      list.append(empty); return;
+    }
+    for (const task of rows) {
+      const item = document.createElement('details');
+      item.style.cssText = 'border:1px solid #8792a455;border-radius:10px;padding:12px;overflow-wrap:anywhere';
+      const summary = document.createElement('summary');
+      summary.style.cursor = 'pointer';
+      const status = task.done ? labels[1] : task.started ? labels[2] : labels[3];
+      const priority = (en ? {high:'Urgent',normal:'Normal',low:'Low'} : {high:'Urgente',normal:'Normale',low:'Faible'})[task.priorityLevel] || '';
+      summary.textContent = task.title + ' · ' + status;
+      const meta = document.createElement('p');
+      const date = stamp(task) ? new Intl.DateTimeFormat(en ? 'en-GB' : 'fr-FR',{dateStyle:'medium',timeZone:calendarTimeZone}).format(stamp(task)) : '—';
+      meta.textContent = [date,displayTime(task),task.list,priority].filter(Boolean).join(' · ');
+      const description = document.createElement('p');
+      description.style.whiteSpace = 'pre-wrap';
+      description.textContent = task.description || (en ? 'No description.' : 'Aucune description.');
+      item.append(summary,meta,description); list.append(item);
+    }
+  }
+  function close() { overlay.classList.remove('show'); button.focus(); }
+  button.onclick = () => { render(); overlay.classList.add('show'); filter.focus(); };
+  filter.onchange = render;
+  overlay.querySelector('#historyClose').onclick = close;
+  overlay.onclick = event => { if (event.target === overlay) close(); };
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && overlay.classList.contains('show')) {
+      event.stopPropagation(); close();
+    }
+  }, true);
+})();
+
 // Convert camera photos to a compact format accepted by private storage.
 const uploadCompatiblePhoto = uploadProfilePhoto;
 uploadProfilePhoto = async function(file) {
