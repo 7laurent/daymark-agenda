@@ -19,12 +19,12 @@
     #daymarkSplash .splash-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,1fr);
       grid-template-rows:repeat(8,1fr);gap:1px;pointer-events:none}
     #daymarkSplash .splash-tile{background:linear-gradient(145deg,#243857,#15233b);
-      animation:daymarkTileOpen .72s cubic-bezier(.22,.72,.18,1) var(--tile-delay,0ms) both}
+      animation:daymarkTileOpen 2.3s cubic-bezier(.22,.72,.18,1) var(--tile-delay,0ms) both}
     #daymarkSplash .splash-mark{position:relative;z-index:1;width:clamp(132px,24vw,196px);aspect-ratio:1;
       display:grid;place-items:center;border-radius:50%;
       background:radial-gradient(circle,#dce8ff 0%,#c8d9fa 57%,#9fb9ee 100%);
       box-shadow:0 0 65px #628cf04d,0 12px 35px #050b1d55;
-      animation:daymarkSplashIn .8s cubic-bezier(.18,.72,.2,1) both}
+      animation:daymarkSplashIn 2.8s cubic-bezier(.18,.72,.2,1) both}
     #daymarkSplash img{width:82%;height:82%;object-fit:contain;display:block}
     #daymarkSplash.is-leaving{opacity:0;pointer-events:none}
     @keyframes daymarkTileOpen{0%{opacity:1;transform:scale(1)}70%{opacity:.5}
@@ -325,7 +325,7 @@ body[data-theme=dark] .settings-modal .settings-header>button,body[data-theme=da
         const tile=document.createElement('span');
         tile.className='splash-tile';
         const distance=Math.hypot((col-5.5)/5.5,(row-3.5)/3.5)/Math.SQRT2;
-        tile.style.setProperty('--tile-delay',Math.round(distance*240)+'ms');
+        tile.style.setProperty('--tile-delay',Math.round(distance*700)+'ms');
         tiles.append(tile);
       }
       grid.append(tiles);
@@ -337,7 +337,7 @@ body[data-theme=dark] .settings-modal .settings-header>button,body[data-theme=da
       splash.classList.add('is-leaving');
       setTimeout(()=>splash.remove(),250);
     }
-    const minimum=matchMedia('(prefers-reduced-motion: reduce)').matches?150:1100;
+    const minimum=3200;
     document.addEventListener('DOMContentLoaded',()=>setTimeout(finish,Math.max(0,minimum-(performance.now()-start))),{once:true});
     setTimeout(finish,8000);
   })();
