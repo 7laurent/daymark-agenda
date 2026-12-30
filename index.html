@@ -358,6 +358,21 @@ body[data-theme=dark] .settings-modal .settings-header>button,body[data-theme=da
       splash.classList.add('is-leaving');
       setTimeout(()=>splash.remove(),250);
     }
+    // Replay when returning to the mobile app after switching away.
+    let wasHidden=false;
+    const mobileApp=()=>matchMedia('(pointer: coarse)').matches ||
+      navigator.standalone===true || matchMedia('(display-mode: standalone)').matches;
+    function resumeSplash(){
+      if(!mobileApp() || document.getElementById('daymarkSplash'))return;
+      void window.playDaymarkSplash();
+    }
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState==='hidden'){wasHidden=true;return}
+      if(document.visibilityState==='visible' && wasHidden){wasHidden=false;resumeSplash()}
+    });
+    window.addEventListener('pageshow',event=>{
+      if(event.persisted && document.visibilityState==='visible')resumeSplash();
+    });
     const minimum=3200;
     document.addEventListener('DOMContentLoaded',()=>setTimeout(finish,Math.max(0,minimum-(performance.now()-start))),{once:true});
     setTimeout(finish,8000);
